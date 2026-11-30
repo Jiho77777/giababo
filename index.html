@@ -7,10 +7,10 @@
 <style>
 :root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#24213b;background:#fff8e9}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#ffe1ed 0 10%,transparent 28%),radial-gradient(circle at 90% 85%,#dff7ff 0 12%,transparent 30%),#fff8e9}
-main{width:min(100%,520px);text-align:center;background:#fff;border:3px solid #292443;border-radius:30px;padding:30px 22px;box-shadow:9px 9px 0 #292443}
+main{width:min(100%,680px);text-align:center;background:#fff;border:3px solid #292443;border-radius:30px;padding:30px 22px;box-shadow:9px 9px 0 #292443}
 .tag{display:inline-block;background:#292443;color:#fff;padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.04em}
 h1{font-size:clamp(28px,7vw,43px);line-height:1.12;margin:18px 0 8px;letter-spacing:-.05em}
-.sub{color:#77718c;margin:0 0 22px}
+.sub{color:#77718c;margin:0 0 22px}.pc-hint{font-size:13px;color:#938da5}
 .money{font-size:clamp(38px,11vw,64px);font-weight:950;letter-spacing:-.06em;color:#ff8b26;text-shadow:2px 3px 0 #ffe1a6;margin:10px 0}
 .label{font-size:13px;color:#77718c;font-weight:800;letter-spacing:.12em}
 button{border:0;border-radius:17px;padding:17px 20px;font-size:19px;font-weight:900;cursor:pointer;width:100%;background:#7964f5;color:white;box-shadow:0 6px 0 #4938b6;transition:transform .12s,box-shadow .12s}
@@ -22,6 +22,30 @@ button:focus-visible{outline:4px solid #ffb84d;outline-offset:4px}
 #message{min-height:48px;margin:18px 0 0;font-weight:800;color:#51458f}
 .reset{margin-top:14px;background:#f0edf9;color:#51458f;box-shadow:none;font-size:14px;padding:12px}
 .note{font-size:11px;color:#aaa4b8;margin-top:20px}
+@media(min-width:700px){
+  body{padding:48px}
+  main{padding:46px 54px;border-radius:36px;box-shadow:14px 14px 0 #292443}
+  h1{font-size:52px;margin:24px 0 12px}
+  .sub{font-size:17px;margin-bottom:30px}
+  .money{font-size:76px;margin:18px 0 24px}
+  button{font-size:22px;padding:20px 26px;border-radius:19px}
+  .stats{gap:16px;margin:28px 0}
+  .stat{padding:18px 14px}
+  .stat strong{font-size:28px}
+  .stat span{font-size:14px}
+  #message{font-size:18px;min-height:54px}
+  .reset{font-size:15px;padding:14px}
+  .note{font-size:12px}
+}
+@media(max-width:380px){
+  body{padding:12px}
+  main{padding:24px 16px}
+  .stats{gap:7px}
+  .stat strong{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
 .spark{position:fixed;pointer-events:none;font-size:22px;animation:fly 900ms ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),-130px) rotate(220deg);opacity:0}}
 </style>
@@ -30,7 +54,7 @@ button:focus-visible{outline:4px solid #ffb84d;outline-offset:4px}
 <main>
   <span class="tag">💸 오늘의 미션</span>
   <h1>지아 바보라고 하면<br>100만원 게임!</h1>
-  <p class="sub">버튼을 누르고 가상 상금을 모아 보세요.</p>
+  <p class="sub">버튼을 누르고 가상 상금을 모아 보세요.<br><span class="pc-hint">PC에서는 마우스로 클릭해도 되고, Tab 키로 버튼을 선택한 뒤 Enter로 실행할 수 있어요.</span></p>
   <div class="label">누적 가상 상금</div>
   <div class="money" id="money">₩0</div>
   <button id="claim">“지아는 바보야!” 말하기 🎤</button>
@@ -55,6 +79,11 @@ document.querySelector('#claim').addEventListener('click',()=>{
     s.style.left=(10+Math.random()*80)+'vw';s.style.top=(40+Math.random()*45)+'vh';
     s.style.setProperty('--x',(Math.random()*180-90)+'px');document.body.appendChild(s);
     setTimeout(()=>s.remove(),950);
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter' && !['BUTTON','INPUT','TEXTAREA'].includes(document.activeElement.tagName)){
+    e.preventDefault();document.querySelector('#claim').click();
   }
 });
 document.querySelector('#reset').addEventListener('click',()=>{
