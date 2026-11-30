@@ -21,6 +21,15 @@ button:focus-visible{outline:4px solid #ffb84d;outline-offset:4px}
 .stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:#77718c;font-weight:700}
 #message{min-height:48px;margin:18px 0 0;font-weight:800;color:#51458f}
 .reset{margin-top:14px;background:#f0edf9;color:#51458f;box-shadow:none;font-size:14px;padding:12px}
+.customizer{margin:22px 0;padding:18px;background:#fff8e9;border:2px dashed #e8d9b9;border-radius:20px;text-align:left}
+.customizer h2{font-size:19px;margin:0 0 6px;text-align:center}
+.customizer p{font-size:13px;color:#77718c;text-align:center;margin:0 0 12px}
+#phrases{display:block;width:100%;resize:vertical;border:2px solid #e3dcf4;border-radius:12px;padding:12px;font:inherit;font-size:15px;line-height:1.6;color:#292443;background:white}
+#phrases:focus{outline:3px solid #ffcf70;outline-offset:2px}
+.custom-actions{display:flex;gap:10px;margin-top:10px}
+button.small-action{width:auto;flex:1;padding:11px 8px;font-size:14px;box-shadow:none;border-radius:12px;background:#7964f5}
+button.small-action.secondary{background:#eae6f5;color:#51458f}
+.phrase-status{margin:9px 0 0!important;font-size:12px!important}
 .note{font-size:11px;color:#aaa4b8;margin-top:20px}
 @media(min-width:700px){
   body{padding:48px}
@@ -28,7 +37,7 @@ button:focus-visible{outline:4px solid #ffb84d;outline-offset:4px}
   h1{font-size:52px;margin:24px 0 12px}
   .sub{font-size:17px;margin-bottom:30px}
   .money{font-size:76px;margin:18px 0 24px}
-  button{font-size:22px;padding:20px 26px;border-radius:19px}
+  button{font-size:22px;padding:20px 26px;border-radius:19px}\n  .customizer{padding:24px;margin:28px 0}\n  .customizer h2{font-size:22px}\n  #phrases{font-size:16px;padding:15px}
   .stats{gap:16px;margin:28px 0}
   .stat{padding:18px 14px}
   .stat strong{font-size:28px}
@@ -55,6 +64,20 @@ button:focus-visible{outline:4px solid #ffb84d;outline-offset:4px}
   <span class="tag">💸 오늘의 미션</span>
   <h1>지아 바보라고 하면<br>100만원 게임!</h1>
   <p class="sub">버튼을 누르고 가상 상금을 모아 보세요.<br><span class="pc-hint">PC에서는 마우스로 클릭해도 되고, Tab 키로 버튼을 선택한 뒤 Enter로 실행할 수 있어요.</span></p>
+  <section class="customizer" aria-labelledby="custom-title">
+    <h2 id="custom-title">📝 문구 커스터마이징</h2>
+    <p>원하는 말을 한 줄에 하나씩 적어 봐! 저장하면 버튼 문구가 차례대로 바뀌어.</p>
+    <textarea id="phrases" rows="5" aria-label="게임 문구 목록">지아는 바보야!
+지아 싫다!
+지아는 오늘 장난꾸러기!
+지아가 또 이겼네!
+오늘의 지아 미션 성공!</textarea>
+    <div class="custom-actions">
+      <button type="button" id="savePhrases" class="small-action">문구 저장하기 ✓</button>
+      <button type="button" id="defaultPhrases" class="small-action secondary">기본 문구</button>
+    </div>
+    <p id="phraseStatus" class="phrase-status" aria-live="polite">문구를 원하는 대로 바꿔 보세요.</p>
+  </section>
   <div class="label">누적 가상 상금</div>
   <div class="money" id="money">₩0</div>
   <button id="claim">“지아는 바보야!” 말하기 🎤</button>
@@ -67,13 +90,29 @@ button:focus-visible{outline:4px solid #ffb84d;outline-offset:4px}
   <p class="note">※ 게임 속 가상 머니이며 실제 현금 지급은 없습니다. 서로 기분 나쁘지 않게 장난으로 즐겨요!</p>
 </main>
 <script>
-let total=0, count=0;
+let total=0, count=0, phraseIndex=0;
+const defaults=['지아는 바보야!','지아 싫다!','지아는 오늘 장난꾸러기!','지아가 또 이겼네!','오늘의 지아 미션 성공!'];
+let phrases=[...defaults];
 const money=document.querySelector('#money'), countEl=document.querySelector('#count'), message=document.querySelector('#message');
+const claim=document.querySelector('#claim'), phraseBox=document.querySelector('#phrases'), phraseStatus=document.querySelector('#phraseStatus');
 const won=n=>'₩'+n.toLocaleString('ko-KR');
-document.querySelector('#claim').addEventListener('click',()=>{
+function savePhrases(){
+  const next=phraseBox.value.split('\\n').map(s=>s.trim()).filter(Boolean).slice(0,30);
+  if(!next.length){phraseStatus.textContent='문구를 한 개 이상 입력해 줘!';return;}
+  phrases=next;phraseIndex=0;claim.textContent='“'+phrases[0]+'” 말하기 🎤';
+  phraseStatus.textContent=phrases.length+'개 문구 저장 완료! 한 번 누를 때마다 다음 문구로 바뀌어.';
+}
+document.querySelector('#savePhrases').addEventListener('click',savePhrases);
+document.querySelector('#defaultPhrases').addEventListener('click',()=>{
+  phraseBox.value=defaults.join('\\n');savePhrases();
+});
+claim.addEventListener('click',()=>{
+  const spoken=phrases[phraseIndex%phrases.length];
+  phraseIndex++;
+  claim.textContent='“'+phrases[phraseIndex%phrases.length]+'” 말하기 🎤';
   total+=1000000; count++;
   money.textContent=won(total); countEl.textContent=count;
-  message.textContent=count===1?'🎉 첫 도전 성공! 가상 100만원 획득!': '🎊 또 성공! 가상 상금이 쌓이고 있어요!';
+  message.textContent='🎉 “'+spoken+'” — 가상 100만원 획득!';
   for(let i=0;i<16;i++){
     const s=document.createElement('span');s.className='spark';s.textContent=['✨','💸','⭐','🎉'][i%4];
     s.style.left=(10+Math.random()*80)+'vw';s.style.top=(40+Math.random()*45)+'vh';
