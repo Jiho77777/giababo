@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>지아 바보라고 하면 100만원</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#24213b;background:#fff8e9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,#ffe1ed 0 10%,transparent 28%),radial-gradient(circle at 90% 85%,#dff7ff 0 12%,transparent 30%),#fff8e9}
+main{width:min(100%,520px);text-align:center;background:#fff;border:3px solid #292443;border-radius:30px;padding:30px 22px;box-shadow:9px 9px 0 #292443}
+.tag{display:inline-block;background:#292443;color:#fff;padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.04em}
+h1{font-size:clamp(28px,7vw,43px);line-height:1.12;margin:18px 0 8px;letter-spacing:-.05em}
+.sub{color:#77718c;margin:0 0 22px}
+.money{font-size:clamp(38px,11vw,64px);font-weight:950;letter-spacing:-.06em;color:#ff8b26;text-shadow:2px 3px 0 #ffe1a6;margin:10px 0}
+.label{font-size:13px;color:#77718c;font-weight:800;letter-spacing:.12em}
+button{border:0;border-radius:17px;padding:17px 20px;font-size:19px;font-weight:900;cursor:pointer;width:100%;background:#7964f5;color:white;box-shadow:0 6px 0 #4938b6;transition:transform .12s,box-shadow .12s}
+button:active{transform:translateY(5px);box-shadow:0 1px 0 #4938b6}
+button:focus-visible{outline:4px solid #ffb84d;outline-offset:4px}
+.stats{display:flex;gap:10px;margin:22px 0}
+.stat{flex:1;background:#f4f1ff;border-radius:16px;padding:13px 8px}
+.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:#77718c;font-weight:700}
+#message{min-height:48px;margin:18px 0 0;font-weight:800;color:#51458f}
+.reset{margin-top:14px;background:#f0edf9;color:#51458f;box-shadow:none;font-size:14px;padding:12px}
+.note{font-size:11px;color:#aaa4b8;margin-top:20px}
+.spark{position:fixed;pointer-events:none;font-size:22px;animation:fly 900ms ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),-130px) rotate(220deg);opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">💸 오늘의 미션</span>
+  <h1>지아 바보라고 하면<br>100만원 게임!</h1>
+  <p class="sub">버튼을 누르고 가상 상금을 모아 보세요.</p>
+  <div class="label">누적 가상 상금</div>
+  <div class="money" id="money">₩0</div>
+  <button id="claim">“지아는 바보야!” 말하기 🎤</button>
+  <div class="stats">
+    <div class="stat"><strong id="count">0</strong><span>도전 횟수</span></div>
+    <div class="stat"><strong>₩1,000,000</strong><span>한 번에 받는 상금</span></div>
+  </div>
+  <p id="message" aria-live="polite">준비됐나요? 버튼을 눌러 도전!</p>
+  <button class="reset" id="reset">처음부터 다시 하기 ↻</button>
+  <p class="note">※ 게임 속 가상 머니이며 실제 현금 지급은 없습니다. 서로 기분 나쁘지 않게 장난으로 즐겨요!</p>
+</main>
+<script>
+let total=0, count=0;
+const money=document.querySelector('#money'), countEl=document.querySelector('#count'), message=document.querySelector('#message');
+const won=n=>'₩'+n.toLocaleString('ko-KR');
+document.querySelector('#claim').addEventListener('click',()=>{
+  total+=1000000; count++;
+  money.textContent=won(total); countEl.textContent=count;
+  message.textContent=count===1?'🎉 첫 도전 성공! 가상 100만원 획득!': '🎊 또 성공! 가상 상금이 쌓이고 있어요!';
+  for(let i=0;i<16;i++){
+    const s=document.createElement('span');s.className='spark';s.textContent=['✨','💸','⭐','🎉'][i%4];
+    s.style.left=(10+Math.random()*80)+'vw';s.style.top=(40+Math.random()*45)+'vh';
+    s.style.setProperty('--x',(Math.random()*180-90)+'px');document.body.appendChild(s);
+    setTimeout(()=>s.remove(),950);
+  }
+});
+document.querySelector('#reset').addEventListener('click',()=>{
+  total=0;count=0;money.textContent=won(0);countEl.textContent='0';message.textContent='초기화 완료! 다시 도전해 보세요.';
+});
+</script>
+</body>
+</html>
